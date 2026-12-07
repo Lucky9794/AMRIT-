@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMRIT | AntiMicrobial Resistance Intelligence and Therapeutics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', "Liberation Mono", "Courier New", 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            700: '#15803d',
+                            900: '#064e3b', // Deep medical teal/green
+                            navy: '#0f172a', // Dark navy for text
+                        },
+                        alert: {
+                            critical: '#ef4444',
+                            high: '#f97316',
+                            moderate: '#eab308',
+                            low: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .etl-log::-webkit-scrollbar { width: 6px; }
+        .etl-log::-webkit-scrollbar-track { background: #1e293b; }
+        .etl-log::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .pulse-dot { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.2); } }
+    
+        /* AMRIT v6 — clean, Google/Gemini-inspired visual language */
+        :root{
+            --amrit-bg:#f7f9fc;
+            --amrit-surface:#ffffff;
+            --amrit-border:#e3e7ef;
+            --amrit-text:#202124;
+            --amrit-muted:#6b7280;
+            --amrit-blue:#4f6df5;
+            --amrit-violet:#7c5cff;
+            --amrit-cyan:#4aa3df;
+        }
+        body{background:var(--amrit-bg)!important;color:var(--amrit-text)!important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;}
+        nav{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--amrit-border)!important;box-shadow:0 1px 8px rgba(31,41,55,.04)!important;}
+        .glass-card{background:var(--amrit-surface)!important;border:1px solid var(--amrit-border)!important;backdrop-filter:none!important;box-shadow:0 4px 18px rgba(31,41,55,.045)!important;border-radius:22px!important;}
+        main{padding-top:28px!important;padding-bottom:42px!important;}
+        h1,h2,h3{letter-spacing:-.025em;}
+        select,input{background:#fff!important;border-color:#dfe3eb!important;border-radius:14px!important;min-height:44px;}
+        select:focus,input:focus{border-color:#7c8cf8!important;box-shadow:0 0 0 3px rgba(92,106,240,.12)!important;outline:none!important;}
+        button[type="submit"]{background:linear-gradient(100deg,#4f6df5 0%,#6b5ce7 52%,#7c5cff 100%)!important;border-radius:14px!important;box-shadow:0 8px 18px rgba(79,109,245,.18)!important;border:0!important;transition:transform .16s ease,box-shadow .16s ease!important;}
+        button[type="submit"]:hover{background:linear-gradient(100deg,#4665eb 0%,#6253dc 52%,#7252f2 100%)!important;transform:translateY(-1px);box-shadow:0 10px 22px rgba(79,109,245,.22)!important;}
+        .border-t-4{border-top-width:0!important;}
+        #triage-results-container{background:linear-gradient(145deg,#fbfcff,#f6f7ff)!important;}
+        .etl-log{border-radius:16px!important;background:#202124!important;}
+        table{border-collapse:separate!important;border-spacing:0 7px!important;}
+        tbody tr{background:#fff!important;box-shadow:0 1px 5px rgba(31,41,55,.035);}
+        tbody td:first-child{border-radius:12px 0 0 12px;}
+        tbody td:last-child{border-radius:0 12px 12px 0;}
+        .pulse-dot{animation:pulse 2.4s ease-in-out infinite;}
+        @media(max-width:768px){.glass-card{border-radius:18px!important;} main{padding-top:18px!important;}}
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-4">
+                    <img src="data:image/png;base64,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" alt="AMRIT Logo" class="h-10 object-contain">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium hidden md:block pt-1 border-l border-slate-200 pl-3 ml-1">AntiMicrobial Resistance Intelligence and Therapeutics</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full text-sm font-semibold border border-green-200">
+                        <span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span>
+                        WHO GLASS • Surveillance
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 w-full">
+        
+        <!-- Top Row: Threat Index & ETL Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Live Threat Index -->
+            <div class="glass-card rounded-xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-lg font-bold text-brand-navy flex items-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-brand-500"></i>
+                            AMR Signal Index (India)
+                        </h2>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="data-updated">Waiting for sync</span>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-5xl font-extrabold text-slate-500" id="threat-score">—</span>
+                            <span class="text-lg font-medium text-slate-500">/ 10</span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-500 mt-1 uppercase tracking-wide" id="threat-label">Not computed</p>
+                    </div>
+                    <div class="mt-6 space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600 font-medium">Carbapenem Resistance Signal</span>
+                            <span class="text-brand-navy font-bold" id="cre-value">—</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-alert-critical h-2 rounded-full" id="cre-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm pt-2">
+                            <span class="text-slate-600 font-medium">MRSA Resistance Signal</span>
+                            <span class="text-brand-navy font-bold" id="mrsa-value">—</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-alert-high h-2 rounded-full" id="mrsa-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto-ETL Live Feed Log -->
+            <div class="lg:col-span-2 bg-slate-900 rounded-xl overflow-hidden shadow-lg border border-slate-800 flex flex-col">
+                <div class="bg-slate-800 px-4 py-3 border-b border-slate-700 flex justify-between items-center">
+                    <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2 font-mono">
+                        <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+                        Auto-ETL Live Feed Log
+                    </h2>
+                    <div class="flex gap-1">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                </div>
+                <div class="p-4 flex-grow relative">
+                    <div id="etl-terminal" class="etl-log h-48 overflow-y-auto font-mono text-xs text-emerald-400 space-y-1.5 leading-relaxed">
+                        <!-- Terminal logs injected via JS -->
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-slate-900 to-transparent pointer-events-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regional AMR Surveillance Network -->
+        <div class="glass-card rounded-xl p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg font-bold text-brand-navy flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-brand-500"></i>
+                    WHO GLASS India AMR Surveillance Snapshot <span class="text-xs font-normal text-slate-400">(national data)</span>
+                </h2>
+                <button onclick="refreshSurveillance()" class="text-sm text-brand-500 hover:text-brand-700 font-medium flex items-center gap-1 transition-colors">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync Data
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 -mt-3 mb-4">Data source: WHO GLASS-AMR public XMART API. Values are national surveillance observations; they are not city-level live hospital feeds.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-y border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Country / Dataset</th>
+                            <th class="px-4 py-3 font-semibold">Bacterial Pathogen</th>
+                            <th class="px-4 py-3 font-semibold">Antibiotic / Group</th>
+                            <th class="px-4 py-3 font-semibold">Resistance (%)</th>
+                            <th class="px-4 py-3 font-semibold">Data Year / Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="surveillance-table" class="divide-y divide-slate-100">
+                        <!-- Table rows generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AI Clinical Triage Tool -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Input Form -->
+            <div class="lg:col-span-5 glass-card rounded-xl p-6 shadow-sm border-t-4 border-t-brand-500">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-brand-navy flex items-center gap-2">
+                        <i data-lucide="stethoscope" class="w-6 h-6 text-brand-500"></i>
+                        AMR Surveillance Triage Prototype — WHO GLASS + ICMR
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-2">Select a country, pathogen, specimen and antibiotic from the WHO GLASS surveillance catalog. AMRIT then retrieves the latest matching national surveillance observation and links the official ICMR AMRSN 2024 source. This is surveillance context, not patient-specific treatment guidance.</p>
+                </div>
+
+                <form id="triage-form" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">1. Patient Region / Country</label>
+                        <select id="triage-region" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-slate-50">
+                            <option value="">Select country...</option>
+                            <option value="IND">🇮🇳 India</option>
+                            <option value="USA">🇺🇸 United States</option>
+                            <option value="GBR">🇬🇧 United Kingdom</option>
+                            <option value="CAN">🇨🇦 Canada</option>
+                            <option value="AUS">🇦🇺 Australia</option>
+                            <option value="DEU">🇩🇪 Germany</option>
+                            <option value="FRA">🇫🇷 France</option>
+                            <option value="JPN">🇯🇵 Japan</option>
+                            <option value="CHN">🇨🇳 China</option>
+                            <option value="BRA">🇧🇷 Brazil</option>
+                            <option value="ZAF">🇿🇦 South Africa</option>
+                            <option value="SGP">🇸🇬 Singapore</option>
+                            <option value="ARE">🇦🇪 United Arab Emirates</option>
+                            <option value="SAU">🇸🇦 Saudi Arabia</option>
+                            <option value="NGA">🇳🇬 Nigeria</option>
+                            <option value="IDN">🇮🇩 Indonesia</option>
+                            <option value="THA">🇹🇭 Thailand</option>
+                            <option value="BGD">🇧🇩 Bangladesh</option>
+                            <option value="PAK">🇵🇰 Pakistan</option>
+                            <option value="NPL">🇳🇵 Nepal</option>
+                            <option value="LKA">🇱🇰 Sri Lanka</option>
+                            <option value="ITA">🇮🇹 Italy</option>
+                            <option value="ESP">🇪🇸 Spain</option>
+                            <option value="NLD">🇳🇱 Netherlands</option>
+                            <option value="CHE">🇨🇭 Switzerland</option>
+                            <option value="SWE">🇸🇪 Sweden</option>
+                            <option value="NOR">🇳🇴 Norway</option>
+                            <option value="MEX">🇲🇽 Mexico</option>
+                            <option value="ARG">🇦🇷 Argentina</option>
+                            <option value="COL">🇨🇴 Colombia</option>
+                            <option value="NZL">🇳🇿 New Zealand</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">2. Identified Pathogen (Isolate)</label>
+                        <select id="triage-pathogen" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-slate-50">
+                            <option value="">Loading WHO GLASS pathogen catalog...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">3. Specimen / Infection Sample</label>
+                        <select id="triage-specimen" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-slate-50">
+                            <option value="">Loading WHO GLASS specimen catalog...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">4. Antibiotic / AST Agent</label>
+                        <select id="triage-antibiotic" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-slate-50">
+                            <option value="">Select a pathogen first...</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-brand-navy hover:bg-slate-800 text-white font-semibold py-3 px-4 rounded-lg shadow transition-colors flex justify-center items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> Run Triage Analysis
+                    </button>
+                    <p class="text-[11px] text-slate-500 text-center">WHO GLASS lookup is required for the resistance result. Region is for context; WHO values are national country-level surveillance.</p>
+                </form>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="lg:col-span-7 glass-card rounded-xl p-0 shadow-sm border border-slate-200 flex flex-col justify-center items-center bg-slate-50 relative overflow-hidden" id="triage-results-container">
+                
+                <!-- Initial State -->
+                <div id="triage-empty" class="text-center p-8 text-slate-400">
+                    <i data-lucide="shield-alert" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+                    <p class="text-lg font-medium">Awaiting Triage Inputs</p>
+                    <p class="text-sm mt-1 max-w-sm mx-auto">Select a region, pathogen, and intended antibiotic to generate a localized resistance risk profile.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="triage-loading" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mb-4"></div>
+                    <p class="text-sm font-semibold text-brand-navy animate-pulse">Querying WHO GLASS-AMR Dataset...</p>
+                </div>
+
+                <!-- Results State -->
+                <div id="triage-output" class="hidden w-full h-full bg-white flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex-grow">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Triage Report</h3>
+                                <h2 class="text-2xl font-bold text-brand-navy" id="res-pathogen">Klebsiella pneumoniae</h2>
+                                <p class="text-sm text-slate-500 mt-1 flex items-center gap-1">
+                                    <i data-lucide="map-pin" class="w-3 h-3"></i> <span id="res-region">Lucknow, Uttar Pradesh</span>
+                                </p>
+                            </div>
+                            <div id="res-risk-badge" class="px-4 py-2 rounded-lg font-bold text-sm border flex flex-col items-end">
+                                <span class="uppercase text-[10px] tracking-wider opacity-80 mb-0.5">Resistance Risk</span>
+                                <span id="res-risk-text" class="text-lg leading-none">CRITICAL</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <p class="text-xs text-slate-500 font-semibold mb-1">Selected Antibiotic</p>
+                                <p class="font-bold text-brand-navy truncate" id="res-intended">Piperacillin-Tazobactam</p>
+                                <div class="mt-3 flex items-baseline gap-2">
+                                    <span class="text-3xl font-extrabold text-slate-800" id="res-prob">74.5%</span>
+                                    <span class="text-xs font-semibold text-slate-500">WHO Resistance</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <p class="text-xs text-slate-500 font-semibold mb-1">Dominant Genotypes Detected</p>
+                                <div id="res-markers" class="flex flex-wrap gap-1 mt-2">
+                                    <!-- Markers injected via JS -->
+                                </div>
+                                <p class="text-xs text-slate-400 mt-3 italic" id="res-marker-desc">High prevalence of metallo-beta-lactamases.</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-bold text-brand-navy flex items-center gap-2 mb-3">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-brand-500"></i>
+                                Clinical Treatment Guidance
+                            </h4>
+                            <div id="res-alternatives" class="space-y-2"><div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">Treatment recommendations are intentionally not generated from this prototype. Use current clinical guidelines, patient-level AST/MIC results and local antibiograms.</div></div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 text-xs text-slate-500 border-t border-slate-200 flex justify-between items-center">
+                        <span>Source: WHO GLASS-AMR when successfully synced; triage panel remains a prototype and is not clinical decision support.</span>
+                        <span class="font-mono" id="res-timestamp"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+            <img src="data:image/png;base64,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" alt="AMRIT Logo" class="h-8 object-contain mb-3 opacity-80 filter grayscale hover:grayscale-0 transition-all">
+            <p class="text-xs text-slate-500">Project AMRIT &copy; 2026 | Developed for precision antimicrobial stewardship.</p>
+        </div>
+    </footer>
+
+    <script>
+        
+        // Initialize Icons safely
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // Data Definitions
+        const AMRIT_API = new URLSearchParams(location.search).get('api') || localStorage.getItem('amrit_api_url') || 'http://localhost:8000';
+        let liveGlassRows = [];
+        let liveGlassPayload = null;
+
+        // Triage Knowledge Base (Mocking complex clinical guidelines)
+        function addETL(message, level='SYS') {
+            const terminal = document.getElementById('etl-terminal');
+            const now = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="text-slate-500">[${now}]</span> <span class="text-emerald-400">[${level}]</span> ${message}`;
+            terminal.appendChild(div); terminal.scrollTop = terminal.scrollHeight;
+            while (terminal.childElementCount > 30) terminal.removeChild(terminal.firstChild);
+        }
+        function renderGlassRows(rows) {
+            const tbody = document.getElementById('surveillance-table'); tbody.innerHTML='';
+            if (!rows.length) { tbody.innerHTML='<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No India rows returned by WHO GLASS. Check backend sync.</td></tr>'; return; }
+            rows.slice(0,20).forEach(r=>{
+                const pct=r.resistance==null?'—':`${Number(r.resistance).toFixed(1)}%`;
+                const status=r.resistance==null?'Reported':(r.resistance>=50?'High':r.resistance>=25?'Moderate':'Reported');
+                const cls=status==='High'?'bg-red-50 text-red-700 border-red-200':status==='Moderate'?'bg-orange-50 text-orange-700 border-orange-200':'bg-slate-50 text-slate-600 border-slate-200';
+                const tr=document.createElement('tr'); tr.className='hover:bg-slate-50 transition-colors';
+                tr.innerHTML=`<td class="px-4 py-3 font-semibold text-slate-700">India / WHO GLASS</td><td class="px-4 py-3 text-slate-600">${r.pathogen||'—'}</td><td class="px-4 py-3 font-mono text-xs text-slate-600">${r.antibiotic||'—'}</td><td class="px-4 py-3 font-bold text-slate-700">${pct}</td><td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-semibold border ${cls}">${r.year||'—'} / ${status}</span></td>`; tbody.appendChild(tr);
+            });
+        }
+        function updateTopMetrics(rows,payload){
+            document.getElementById('data-updated').innerText=payload?.retrieved_at?`Synced ${new Date(payload.retrieved_at).toLocaleString()}`:'Sync failed';
+            const m=payload?.metrics||{};
+            document.getElementById('threat-score').innerText=m.amrit_signal_index==null?'—':Number(m.amrit_signal_index).toFixed(1);
+            document.getElementById('threat-label').innerText=m.amrit_signal_index==null?'No index components returned':`AMRIT-derived signal • WHO GLASS ${payload?.dataset_latest_year??'—'}`;
+            const mrsa=m.mrsa;
+            const cre=m.carbapenem_signal;
+            document.getElementById('mrsa-value').innerText=mrsa==null?'—':`${Number(mrsa).toFixed(1)}%`;
+            document.getElementById('mrsa-bar').style.width=mrsa==null?'0%':`${Math.min(100,Math.max(0,Number(mrsa)))}%`;
+            document.getElementById('cre-value').innerText=cre==null?'—':`${Number(cre).toFixed(1)}%`;
+            document.getElementById('cre-bar').style.width=cre==null?'0%':`${Math.min(100,Math.max(0,Number(cre)))}%`;
+        }
+        async function syncWHOGLASS(force=false){
+            const btn=document.querySelector('button[onclick="refreshSurveillance()"] i'); btn?.classList.add('animate-spin'); addETL('Requesting WHO GLASS-AMR dataset through AMRIT backend...','SYS');
+            try{
+                const response=await fetch(`${AMRIT_API}/api/glass/india${force?'?force=true':''}`,{cache:'no-store'});
+                if(!response.ok) throw new Error(`Backend HTTP ${response.status}`);
+                const payload=await response.json();
+                if(!payload.ok) throw new Error(payload.error||'WHO GLASS sync failed');
+                liveGlassPayload=payload; liveGlassRows=payload.rows||[];
+                renderGlassRows(liveGlassRows); updateTopMetrics(liveGlassRows,payload);
+                addETL(`WHO GLASS sync complete: ${liveGlassRows.length} observations; latest ${payload.dataset_latest_year??'unknown'}.`,'DATA');
+                addETL(`Backend: ${AMRIT_API}`,'SYS');
+                addETL('WHO GLASS is national/country-level; city-level values are not inferred.','INFO');
+            } catch(err){
+                renderGlassRows([]); updateTopMetrics([],{}); document.getElementById('data-updated').innerText='Sync failed';
+                addETL(`WHO GLASS sync failed: ${err.message}`,'ERROR');
+                addETL(`AMRIT backend: ${AMRIT_API}`,'INFO');
+                addETL('Run amrit_backend.py, or open the page with ?api=https://YOUR-BACKEND/api URL.','INFO');
+            }
+            finally{setTimeout(()=>btn?.classList.remove('animate-spin'),800);}
+        }
+        function refreshSurveillance(){syncWHOGLASS(true);}
+
+        // WHO GLASS catalog + surveillance lookup
+        let glassCatalog = {pathogens:[], antibiotics:[], specimens:[], antibiotics_by_pathogen:{}};
+        const FALLBACK_CATALOG = {
+            pathogens:["Acinetobacter baumannii","Campylobacter spp.","Enterobacter spp.","Enterococcus faecalis","Enterococcus faecium","Escherichia coli","Haemophilus influenzae","Klebsiella pneumoniae","Neisseria gonorrhoeae","Neisseria meningitidis","Pseudomonas aeruginosa","Salmonella spp.","Salmonella Typhi","Salmonella Paratyphi","Shigella spp.","Staphylococcus aureus","Streptococcus pneumoniae","Streptococcus pyogenes","Vibrio cholerae","Vibrio parahaemolyticus"],
+            antibiotics:["Amikacin","Amoxicillin","Amoxicillin-clavulanic acid","Ampicillin","Azithromycin","Cefazolin","Cefepime","Cefixime","Cefotaxime","Ceftazidime","Ceftriaxone","Cefuroxime","Ciprofloxacin","Clindamycin","Chloramphenicol","Colistin","Daptomycin","Ertapenem","Erythromycin","Gentamicin","Imipenem","Levofloxacin","Linezolid","Meropenem","Methicillin","Minocycline","Nalidixic acid","Nitrofurantoin","Oxacillin","Penicillin","Piperacillin-tazobactam","Polymyxin B","Rifampicin","Tetracycline","Tigecycline","Trimethoprim-sulfamethoxazole","Vancomycin"],
+            specimens:["BLOOD","CSF","STOOL","URINE","RESPIRATORY","WOUND","GENITAL","OTHER"]
+        };
+
+        function setOptions(select, values, placeholder) {
+            const current = select.value;
+            select.innerHTML = `<option value="">${placeholder}</option>`;
+            values.forEach(v => {
+                const o = document.createElement('option');
+                o.value = v; o.textContent = v; select.appendChild(o);
+            });
+            if (values.includes(current)) select.value = current;
+        }
+
+        async function loadTriageCatalog(force=false, country='IND') {
+            const pSel=document.getElementById('triage-pathogen');
+            const aSel=document.getElementById('triage-antibiotic');
+            const sSel=document.getElementById('triage-specimen');
+            try {
+                addETL('Loading WHO GLASS country pathogen/antibiotic/specimen catalog...','SYS');
+                const qs=new URLSearchParams({country}); if(force) qs.set('force','true');
+                const r=await fetch(`${AMRIT_API}/api/glass/catalog?${qs.toString()}`,{cache:'no-store'});
+                if(!r.ok) throw new Error(`Catalog HTTP ${r.status}`);
+                const data=await r.json();
+                if(!data.ok) throw new Error(data.error||'Catalog unavailable');
+                glassCatalog=data;
+                setOptions(pSel, data.pathogens||[], 'Select pathogen...');
+                setOptions(sSel, data.specimens||[], 'Select specimen...');
+                setOptions(aSel, data.antibiotics||[], 'Select antibiotic...');
+                addETL(`WHO catalog loaded for ${data.country||country}: ${data.pathogens.length} pathogens, ${data.antibiotics.length} antibiotics, ${data.specimens.length} specimen types.`,'DATA');
+            } catch(err) {
+                glassCatalog={...FALLBACK_CATALOG, antibiotics_by_pathogen:{}};
+                setOptions(pSel, glassCatalog.pathogens, 'Select pathogen...');
+                setOptions(sSel, glassCatalog.specimens, 'Select specimen...');
+                setOptions(aSel, glassCatalog.antibiotics, 'Select antibiotic...');
+                addETL(`WHO catalog unavailable for ${country}; selector fallback loaded. Resistance values still require a live WHO lookup.`,'WARN');
+            }
+        }
+
+        document.getElementById('triage-region').addEventListener('change', async function(){
+            const country=this.value || 'IND';
+            await loadTriageCatalog(false, country);
+        });
+
+        document.getElementById('triage-pathogen').addEventListener('change', function(){
+            const list=(glassCatalog.antibiotics_by_pathogen||{})[this.value] || glassCatalog.antibiotics || [];
+            setOptions(document.getElementById('triage-antibiotic'), list, this.value?'Select antibiotic reported for this pathogen...':'Select antibiotic...');
+        });
+
+        document.getElementById('triage-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const region = document.getElementById('triage-region').value;
+            const country = region || 'IND';
+            const pathogen = document.getElementById('triage-pathogen').value;
+            const antibiotic = document.getElementById('triage-antibiotic').value;
+            const specimen = document.getElementById('triage-specimen').value;
+            document.getElementById('triage-empty').classList.add('hidden');
+            document.getElementById('triage-output').classList.add('hidden');
+            const loader=document.getElementById('triage-loading'); loader.classList.remove('hidden');
+            try {
+                const q=new URLSearchParams({region,country,pathogen,antibiotic,specimen});
+                const r=await fetch(`${AMRIT_API}/api/triage?${q.toString()}`,{cache:'no-store'});
+                if(!r.ok) throw new Error(`Triage HTTP ${r.status}`);
+                const data=await r.json();
+                if(!data.ok) throw new Error(data.error||'Lookup failed');
+                renderRealTriage(data, region, pathogen, antibiotic, specimen);
+                document.getElementById('triage-output').classList.remove('hidden');
+            } catch(err) {
+                renderTriageError(err, pathogen, antibiotic, region);
+                document.getElementById('triage-output').classList.remove('hidden');
+            } finally { loader.classList.add('hidden'); }
+        });
+
+        function renderRealTriage(data, region, pathogen, antibiotic, specimen) {
+            const w=data.who_glass||{};
+            document.getElementById('res-pathogen').innerText=pathogen;
+            document.getElementById('res-region').innerText=`${data.country || region} • WHO GLASS national surveillance`;
+            document.getElementById('res-intended').innerText=`${antibiotic} • ${specimen}`;
+            const badge=document.getElementById('res-risk-badge');
+            const riskText=document.getElementById('res-risk-text');
+            const prob=document.getElementById('res-prob');
+            const desc=document.getElementById('res-marker-desc');
+            const markers=document.getElementById('res-markers');
+            const alts=document.getElementById('res-alternatives');
+            markers.innerHTML=''; alts.innerHTML='';
+
+            if(!w.found){
+                riskText.innerText='NO MATCHING WHO GLASS OBSERVATION';
+                badge.className='px-4 py-2 rounded-lg font-bold text-sm border flex flex-col items-end bg-slate-50 text-slate-700 border-slate-200';
+                prob.innerText='Not reported'; prob.className='text-3xl font-extrabold text-slate-700';
+                desc.innerText='WHO GLASS did not return a resistance observation for this exact country pathogen–antibiotic–specimen combination.';
+            } else {
+                const single=w.resistance_percent;
+                const range=w.resistance_range_percent;
+                riskText.innerText=`WHO GLASS ${w.latest_year} SURVEILLANCE`;
+                badge.className='px-4 py-2 rounded-lg font-bold text-sm border flex flex-col items-end bg-blue-50 text-blue-700 border-blue-200';
+                if(single!=null){
+                    prob.innerText=`${Number(single).toFixed(1)}% resistant`;
+                } else if(range && range.length===2){
+                    prob.innerText=`${Number(range[0]).toFixed(1)}–${Number(range[1]).toFixed(1)}% resistant`;
+                } else prob.innerText='Reported';
+                prob.className='text-3xl font-extrabold text-brand-600';
+                desc.innerText=w.interpretation_note||'National surveillance resistance percentage; not an individual-patient failure probability.';
+                [
+                    `Source: WHO GLASS-AMR`,
+                    `Year: ${w.latest_year}`,
+                    `Specimen: ${specimen}`,
+                    w.selected_age_group?`Age group: ${w.selected_age_group}`:`Age-stratified observations: ${w.latest_observations?.length||0}`
+                ].forEach(m=>{const span=document.createElement('span');span.className='px-2 py-1 bg-slate-200 text-slate-700 text-[10px] font-bold rounded font-mono uppercase tracking-wide';span.innerText=m;markers.appendChild(span);});
+            }
+
+            const a=data.who_glass_alternatives||{};
+            if(w.found && a.found){
+                const opts=Array.isArray(a.options)?a.options:[];
+                const title=document.createElement('div');
+                title.className='mb-3';
+                title.innerHTML=`<p class="font-bold text-brand-navy">Potential alternatives from WHO GLASS surveillance</p><p class="text-xs text-slate-500 mt-1">Same country + pathogen + specimen, latest available year (${a.latest_year||'—'}). These are ranked only by observed surveillance resistance, not by clinical suitability.</p>`;
+                alts.appendChild(title);
+                if(opts.length){
+                    opts.forEach((o,i)=>{
+                        const row=document.createElement('div');
+                        row.className='flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm';
+                        const pct=o.resistance_percent==null?'Reported':`${Number(o.resistance_percent).toFixed(1)}%`;
+                        row.innerHTML=`<div class="min-w-0"><div class="font-semibold text-slate-800 text-sm">${i+1}. ${o.antibiotic}</div><div class="text-[11px] text-slate-500 mt-0.5">${o.selected_age_group?`Age group: ${o.selected_age_group}`:'Observed WHO GLASS value'}</div></div><div class="text-right"><div class="font-bold text-emerald-700">${pct}</div><div class="text-[10px] text-slate-400">resistance</div></div>`;
+                        alts.appendChild(row);
+                    });
+                } else {
+                    const empty=document.createElement('div');
+                    empty.className='p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800';
+                    empty.innerText='WHO GLASS did not return another antibiotic with a lower observed resistance value for this exact country, pathogen and specimen in the latest available year.';
+                    alts.appendChild(empty);
+                }
+            } else {
+                const noalt=document.createElement('div');
+                noalt.className='p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800';
+                noalt.innerText=w.found?'No comparable WHO GLASS alternative observations were available.':'An exact WHO GLASS observation is required before AMRIT can compare alternative antibiotics.';
+                alts.appendChild(noalt);
+            }
+
+            const box=document.createElement('div');
+            box.className='p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed mt-3';
+            box.innerHTML=`<p class="font-bold text-brand-navy mb-1">ICMR AMRSN 2024 source connected</p><p>Official ICMR annual surveillance report (99,027 culture-positive isolates in 2024). ICMR does not expose a public structured AMRSN API identified by AMRIT, so the site links the official report and does not invent live pair-level ICMR values.</p><p class="mt-2 font-semibold">Important: a lower WHO GLASS resistance percentage is a surveillance comparison, not a patient-specific antibiotic recommendation. Final treatment selection requires patient-level AST/MIC, infection site, allergies, renal/hepatic status, local antibiogram and current clinical guidance.</p>`;
+            alts.appendChild(box);
+            document.getElementById('res-timestamp').innerText=new Date().toLocaleString();
+        }
+
+        function renderTriageError(err,pathogen,antibiotic,region){
+            document.getElementById('res-pathogen').innerText=pathogen||'Lookup error';
+            document.getElementById('res-region').innerText=region||'IND';
+            document.getElementById('res-intended').innerText=antibiotic||'—';
+            document.getElementById('res-prob').innerText='Unavailable';
+            document.getElementById('res-risk-text').innerText='DATA CONNECTION ERROR';
+            document.getElementById('res-marker-desc').innerText=err.message;
+            document.getElementById('res-markers').innerHTML='';
+            document.getElementById('res-alternatives').innerHTML='<div class="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">Start amrit_backend.py and confirm the backend can reach WHO XMART. The selector list can work offline, but resistance values cannot be invented.</div>';
+            document.getElementById('res-timestamp').innerText=new Date().toLocaleString();
+        }
+
+        // Initialization
+        window.onload=()=>{ addETL('AMRIT workspace initialized. Connecting to WHO GLASS...','SYS'); syncWHOGLASS(false); loadTriageCatalog(false, 'IND'); };
+        // Optional browser configuration: localStorage.setItem('amrit_api_url','https://YOUR-BACKEND.example.com');
+</script>
+</body>
+</html>

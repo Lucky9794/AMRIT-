@@ -1,0 +1,15 @@
+AMRIT v6
+=======
+Visual redesign: custom Google/Gemini-inspired clean interface with soft surfaces, rounded cards, subtle borders and blue-violet accents.
+Country-aware WHO GLASS triage: selected country ISO3 is passed to the backend and used in the WHO query.
+
+Demo:
+India | Escherichia coli | URINE | Ciprofloxacin
+United States | Escherichia coli | URINE | Ciprofloxacin
+United Kingdom | Staphylococcus aureus | BLOOD | Methicillin
+
+V6.1 UPDATE — WHO GLASS SURVEILLANCE ALTERNATIVE COMPARISON
+- Triage now compares the selected antibiotic against other antibiotics in WHO GLASS for the same country + pathogen + specimen + latest available year.
+- It displays antibiotics with lower observed resistance than the selected antibiotic when comparable data exist.
+- Results are explicitly labeled as surveillance comparisons, not patient-specific prescriptions.
+- No resistance percentages are fabricated when WHO GLASS has no observation.
